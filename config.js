@@ -3,7 +3,7 @@
 // JANGAN pernah menaruh kunci service_role di sini.
 window.CATATAN_CONFIG = {
   url: "https://zqhpsqgvdiqoopozflma.supabase.co",
-  anonKey: "GANTI_DENGAN_ANON_KEY",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpxaHBzcWd2ZGlxb29wb3pmbG1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NTg4MjMsImV4cCI6MjExMzIzNDgyM30.mF2lNv0GndpQFV5PgyQH_C9njQ5MwwSDrqGDNBH3zKk",
   // Batas lunak total lampiran milik aplikasi ini (MB). Jatah gratis Supabase 1 GB
   // dipakai bersama semua proyek di organisasi, jadi sisakan ruang.
   budgetMB: 500,
