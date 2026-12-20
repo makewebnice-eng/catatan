@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Catatan Pribadi</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Source+Serif+4:wght@400;600&family=Caveat:wght@500&display=swap">
 <style>
 /* Layout: dua panel (daftar di kiri, editor di kanan); satu panel bergantian di ponsel. */
 :root {
@@ -25,6 +25,7 @@
   --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -134,6 +135,10 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .tb i { font-style: italic; font-family: var(--font-serif); font-size: 16px; }
 .tb u { text-underline-offset: 2px; }
 .tb.mono { font-family: var(--font-mono); font-size: 12.5px; }
+.tb-sel { flex: none; height: 32px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 7px; padding: 0 6px; font-size: 13px; max-width: 150px; }
+.tb-sel.size { width: 66px; text-align: center; }
+.tb.step { min-width: 30px; font-size: 17px; font-weight: 500; }
+.rte ::selection, .rte::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); color: inherit; }
 .sep { flex: none; width: 1px; height: 20px; background: var(--line); margin-inline: 4px; }
 .toolbar.off .tb:not(.always) { opacity: 0.4; pointer-events: none; }
 
@@ -273,6 +278,12 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
       <input class="tags-in" id="tagsIn" type="text" placeholder="tag, pisahkan dengan koma" aria-label="Tag" autocomplete="off">
 
       <div class="toolbar" id="toolbar" role="toolbar" aria-label="Format teks">
+        <select class="tb-sel" id="fontSel" aria-label="Jenis huruf teks terpilih" title="Jenis huruf teks terpilih"></select>
+        <button class="tb step" data-cmd="sizeDown" type="button" title="Kecilkan huruf" aria-label="Kecilkan huruf">&minus;</button>
+        <select class="tb-sel size" id="sizeSel" aria-label="Ukuran huruf teks terpilih (px)" title="Ukuran huruf teks terpilih (px)"></select>
+        <button class="tb step" data-cmd="sizeUp" type="button" title="Besarkan huruf" aria-label="Besarkan huruf">+</button>
+        <select class="tb-sel" id="colorSel" aria-label="Warna huruf teks terpilih" title="Warna huruf teks terpilih"></select>
+        <span class="sep"></span>
         <button class="tb" data-cmd="bold" type="button" title="Tebal (Ctrl+B)" aria-label="Tebal">B</button>
         <button class="tb" data-cmd="italic" type="button" title="Miring (Ctrl+I)" aria-label="Miring"><i>I</i></button>
         <button class="tb" data-cmd="underline" type="button" title="Garis bawah (Ctrl+U)" aria-label="Garis bawah"><u>U</u></button>
@@ -363,9 +374,53 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
   /* ---------- pembersih HTML ---------- */
   var CLEAN = {
     ALLOWED_TAGS: ["p", "div", "br", "b", "strong", "i", "em", "u", "s", "strike", "del", "mark", "code", "pre", "h1", "h2", "h3", "ul", "ol", "li", "blockquote", "a", "hr", "span"],
-    ALLOWED_ATTR: ["href", "class", "target", "rel"]
+    ALLOWED_ATTR: ["href", "class", "target", "rel", "style"]
   };
+  var FONTS = [
+    { k: "inter", label: "Sans (Inter)", css: 'Inter, system-ui, sans-serif' },
+    { k: "source serif 4", label: "Serif", css: '"Source Serif 4", Georgia, serif' },
+    { k: "jetbrains mono", label: "Mono", css: '"JetBrains Mono", ui-monospace, monospace' },
+    { k: "bricolage grotesque", label: "Judul", css: '"Bricolage Grotesque", "Segoe UI", sans-serif' },
+    { k: "caveat", label: "Tulisan tangan", css: 'Caveat, "Comic Sans MS", cursive' }
+  ];
+  var SIZES = [10, 11, 12, 13, 14, 15, 16, 18, 20, 24, 28, 32, 40, 48, 64, 72];
+  var COLORS = [
+    { k: "inherit", label: "Otomatis", css: "inherit" },
+    { k: "#e5484d", label: "Merah", css: "#e5484d" },
+    { k: "#f76808", label: "Oranye", css: "#f76808" },
+    { k: "#30a46c", label: "Hijau", css: "#30a46c" },
+    { k: "#3e63dd", label: "Biru", css: "#3e63dd" },
+    { k: "#8e4ec6", label: "Ungu", css: "#8e4ec6" },
+    { k: "#8b8d98", label: "Abu-abu", css: "#8b8d98" }
+  ];
+  function famKey(css) { return String(css || "").split(",")[0].replace(/["']/g, "").trim().toLowerCase(); }
+  function filterStyle(v) {
+    var out = [];
+    String(v || "").split(";").forEach(function (decl) {
+      var i = decl.indexOf(":"); if (i < 0) return;
+      var p = decl.slice(0, i).trim().toLowerCase(), val = decl.slice(i + 1).trim();
+      if (p === "font-size") {
+        var m = /^(\d+(?:\.\d+)?)px$/.exec(val);
+        if (m && +m[1] >= 8 && +m[1] <= 120) out.push("font-size: " + m[1] + "px");
+      } else if (p === "color") {
+        var lv = val.toLowerCase().replace(/\s+/g, ""), rm = /^rgb\((\d+),(\d+),(\d+)\)$/.exec(lv);
+        if (rm) lv = "#" + [rm[1], rm[2], rm[3]].map(function (n) { return ("0" + Math.min(255, +n).toString(16)).slice(-2); }).join("");
+        var c = COLORS.filter(function (x) { return x.k === lv; })[0];
+        if (c) out.push("color: " + c.css);
+      } else if (p === "font-family") {
+        var f = FONTS.filter(function (x) { return x.k === famKey(val); })[0];
+        if (f) out.push("font-family: " + f.css);
+      }
+    });
+    return out.join("; ");
+  }
   if (window.DOMPurify) {
+    DOMPurify.addHook("uponSanitizeAttribute", function (node, data) {
+      if (data.attrName === "style") {
+        var v = filterStyle(data.attrValue);
+        if (v) data.attrValue = v; else data.keepAttr = false;
+      }
+    });
     DOMPurify.addHook("afterSanitizeAttributes", function (node) {
       if (node.tagName === "A") { node.setAttribute("target", "_blank"); node.setAttribute("rel", "noopener noreferrer"); }
     });
@@ -379,7 +434,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
   var parser = new DOMParser();
   function textOf(html) {
     var d = parser.parseFromString(toHtml(html).replace(/<\/(p|div|li|h[1-3]|blockquote|ul|ol)>|<br\s*\/?>/gi, " $&"), "text/html");
-    return (d.body.textContent || "").replace(/\s+/g, " ").trim();
+    return (d.body.textContent || "").replace(/\u200b/g, "").replace(/\s+/g, " ").trim();
   }
   function plain(n) {
     if (n._t === undefined || n._tFor !== n.body) { n._t = textOf(n.body); n._tFor = n.body; }
@@ -653,13 +708,13 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
   try { document.execCommand("defaultParagraphSeparator", false, "div"); } catch (e) {}
 
   function bodyValue() {
-    var txt = rte.textContent.trim();
+    var txt = rte.textContent.replace(/\u200b/g, "").trim();
     if (!txt && !rte.querySelector("hr,ul,ol,blockquote,h1,h2,h3")) return "";
     return clean(rte.innerHTML);
   }
   var EMPTY_P = "<div><br></div>";
   function markEmpty() {
-    var empty = !rte.textContent.trim() && !rte.querySelector("hr,ul,ol,blockquote,h1,h2,h3,a,img") && rte.children.length <= 1;
+    var empty = !rte.textContent.replace(/\u200b/g, "").trim() && !rte.querySelector("hr,ul,ol,blockquote,h1,h2,h3,a,img") && rte.children.length <= 1;
     rte.classList.toggle("is-empty", empty);
   }
   function ensureBlock() {
@@ -686,7 +741,121 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
     var el = n && n.closest ? n.closest(tag) : null;
     return el && rte.contains(el) ? el : null;
   }
+  /* ---------- ukuran dan jenis huruf teks terpilih ---------- */
+  var fontSel = $("fontSel"), sizeSel = $("sizeSel");
+  function opt(v, label, extra) { var o = document.createElement("option"); o.value = v; o.textContent = label; if (extra) o.className = extra; return o; }
+  fontSel.appendChild(opt("__mixed", "Campur", "mixed"));
+  FONTS.forEach(function (f) { fontSel.appendChild(opt(f.k, f.label)); });
+  sizeSel.appendChild(opt("__mixed", "—", "mixed"));
+  SIZES.forEach(function (z) { sizeSel.appendChild(opt(String(z), String(z))); });
+  var colorSel = $("colorSel");
+  colorSel.appendChild(opt("__mixed", "Campur", "mixed"));
+  COLORS.forEach(function (c) { colorSel.appendChild(opt(c.k, c.label)); });
+  fontSel.querySelector(".mixed").hidden = true; sizeSel.querySelector(".mixed").hidden = true; colorSel.querySelector(".mixed").hidden = true;
+  function rgbOf(str) { var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(str || ""); return m ? [+m[1], +m[2], +m[3]].join(",") : ""; }
+  function hexRgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)].join(","); }
+
+  function selectedEls() {
+    var s = window.getSelection(); if (!s.rangeCount || !rte.contains(s.anchorNode)) return null;
+    var r = s.getRangeAt(0), els = [];
+    var sc = r.startContainer.nodeType === 3 ? r.startContainer.parentNode : r.startContainer;
+    if (r.collapsed) return [sc];
+    var root = r.commonAncestorContainer.nodeType === 3 ? r.commonAncestorContainer.parentNode : r.commonAncestorContainer;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+    while ((n = tw.nextNode())) {
+      if (!n.textContent.replace(/\u200b/g, "").trim()) continue;
+      var nr = document.createRange(); nr.selectNodeContents(n);
+      var from = n === r.startContainer ? r.startOffset : 0, to = n === r.endContainer ? r.endOffset : n.textContent.length;
+      if (r.intersectsNode(n) && to > from) els.push(n.parentNode);
+    }
+    return els.length ? els : [sc];
+  }
+  function currentStyle() {
+    var els = selectedEls(); if (!els) return null;
+    var sizes = new Set(), fams = new Set(), cols = new Set(), base = rgbOf(getComputedStyle(rte).color);
+    els.forEach(function (el) {
+      var cs = getComputedStyle(el);
+      sizes.add(Math.round(parseFloat(cs.fontSize) * 10) / 10); fams.add(famKey(cs.fontFamily));
+      var rc = rgbOf(cs.color), hit = COLORS.filter(function (c) { return c.k !== "inherit" && hexRgb(c.k) === rc; })[0];
+      cols.add(rc === base ? "inherit" : hit ? hit.k : "other");
+    });
+    return { size: sizes.size === 1 ? Array.from(sizes)[0] : null, fam: fams.size === 1 ? Array.from(fams)[0] : null, color: cols.size === 1 ? Array.from(cols)[0] : null };
+  }
+  function showColor(cs) {
+    Array.prototype.forEach.call(colorSel.querySelectorAll(".dyn"), function (o) { o.remove(); });
+    if (!cs || cs.color === null) colorSel.value = "__mixed";
+    else if (cs.color === "other") { colorSel.appendChild(opt("other", "Lainnya", "dyn")); colorSel.value = "other"; }
+    else colorSel.value = cs.color;
+  }
+  function showFont(cs) {
+    showColor(cs);
+    Array.prototype.forEach.call(sizeSel.querySelectorAll(".dyn"), function (o) { o.remove(); });
+    Array.prototype.forEach.call(fontSel.querySelectorAll(".dyn"), function (o) { o.remove(); });
+    if (!cs || cs.size === null) sizeSel.value = "__mixed";
+    else {
+      var v = String(cs.size);
+      if (SIZES.indexOf(cs.size) < 0) { var o = opt(v, v, "dyn"); sizeSel.appendChild(o); }
+      sizeSel.value = v;
+    }
+    if (!cs || cs.fam === null) fontSel.value = "__mixed";
+    else {
+      if (!FONTS.some(function (f) { return f.k === cs.fam; })) { var o2 = opt(cs.fam, cs.fam.replace(/\b\w/g, function (c) { return c.toUpperCase(); }), "dyn"); fontSel.appendChild(o2); }
+      fontSel.value = cs.fam;
+    }
+  }
+  function unwrapIfPlain(sp) {
+    if (!sp.getAttribute("style") && !sp.className) { var p = sp.parentNode; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); }
+  }
+  function applyInline(prop, value) {
+    if (readMode) return;
+    restore();
+    var s = window.getSelection(); if (!s.rangeCount) return;
+    var cssProp = prop === "size" ? "fontSize" : prop === "color" ? "color" : "fontFamily";
+    var cssName = prop === "size" ? "font-size" : prop === "color" ? "color" : "font-family";
+    var cssVal = prop === "size" ? value + "px" : value.css;
+    if (s.isCollapsed) {
+      var sp = document.createElement("span"); sp.style[cssProp] = cssVal;
+      var tn = document.createTextNode("\u200b"); sp.appendChild(tn);
+      var r0 = s.getRangeAt(0); r0.insertNode(sp);
+      var r1 = document.createRange(); r1.setStart(tn, 1); r1.collapse(true); s.removeAllRanges(); s.addRange(r1);
+      lastRange = r1.cloneRange(); sync(); updateToolbar(); return;
+    }
+    try { document.execCommand("styleWithCSS", false, false); } catch (e) {}
+    var marker = "pwtmp", cmark = "#010203";
+    if (prop === "size") document.execCommand("fontSize", false, "7");
+    else if (prop === "color") document.execCommand("foreColor", false, cmark);
+    else document.execCommand("fontName", false, marker);
+    var made = [];
+    rte.querySelectorAll(prop === "size" ? 'font[size="7"]' : prop === "color" ? 'font[color="' + cmark + '"]' : 'font[face="' + marker + '"]').forEach(function (f) {
+      var sp = document.createElement("span"); sp.style[cssProp] = cssVal;
+      while (f.firstChild) sp.appendChild(f.firstChild);
+      f.parentNode.replaceChild(sp, f);
+      sp.querySelectorAll("span,font").forEach(function (x) { x.style.removeProperty(cssName); if (x.tagName === "FONT") { x.removeAttribute("size"); x.removeAttribute("face"); } unwrapIfPlain(x); });
+      made.push(sp);
+    });
+    rte.querySelectorAll("span:empty").forEach(function (x) { x.remove(); });
+    if (made.length) {
+      var rr = document.createRange(); rr.setStartBefore(made[0]); rr.setEndAfter(made[made.length - 1]);
+      s.removeAllRanges(); s.addRange(rr); lastRange = rr.cloneRange();
+    }
+    sync(); updateToolbar();
+  }
+  function stepSize(dir) {
+    var cs = currentStyle(), cur = cs && cs.size ? cs.size : 16, i, next = cur;
+    if (dir > 0) { for (i = 0; i < SIZES.length; i++) if (SIZES[i] > cur) { next = SIZES[i]; break; } if (next === cur) next = SIZES[SIZES.length - 1]; }
+    else { for (i = SIZES.length - 1; i >= 0; i--) if (SIZES[i] < cur) { next = SIZES[i]; break; } if (next === cur) next = SIZES[0]; }
+    applyInline("size", next);
+  }
+  colorSel.addEventListener("change", function () {
+    var c = COLORS.filter(function (x) { return x.k === colorSel.value; })[0]; if (c) applyInline("color", c);
+  });
+  sizeSel.addEventListener("change", function () { var v = Number(sizeSel.value); if (v) applyInline("size", v); });
+  fontSel.addEventListener("change", function () {
+    var f = FONTS.filter(function (x) { return x.k === fontSel.value; })[0]; if (f) applyInline("family", f);
+  });
+
   function updateToolbar() {
+    showFont(currentStyle());
     var cur = "";
     try { cur = (document.queryCommandValue("formatBlock") || "").toLowerCase().replace(/[<>]/g, ""); } catch (e) {}
     toolbar.querySelectorAll("[data-cmd]").forEach(function (b) {
@@ -731,6 +900,8 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
     switch (cmd) {
       case "bold": case "italic": case "underline": case "strikeThrough":
       case "insertUnorderedList": case "insertOrderedList": document.execCommand(cmd); break;
+      case "sizeUp": stepSize(1); return;
+      case "sizeDown": stepSize(-1); return;
       case "h1": block("h1"); break;
       case "h2": block("h2"); break;
       case "quote": block("blockquote"); break;
