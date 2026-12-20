@@ -904,7 +904,12 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
       case "sizeDown": stepSize(-1); return;
       case "h1": block("h1"); break;
       case "h2": block("h2"); break;
-      case "quote": block("blockquote"); break;
+      case "quote": {
+        var bq = closestIn("blockquote");
+        if (bq) { var par = bq.parentNode; while (bq.firstChild) par.insertBefore(bq.firstChild, bq); par.removeChild(bq); }
+        else block("blockquote");
+        break;
+      }
       case "todo": toggleTodo(); break;
       case "mark": toggleInline("mark"); break;
       case "code": toggleInline("code"); break;
