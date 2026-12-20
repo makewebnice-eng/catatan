@@ -214,6 +214,72 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 @media (prefers-reduced-motion: no-preference) {
   .note-item, .icon-btn, .btn-new, .tb { transition: background 0.12s, border-color 0.12s, filter 0.12s; }
 }
+/* ---------- mode foto ---------- */
+.modal { position: fixed; inset: 0; z-index: 70; background: rgba(8, 12, 16, 0.62); display: grid; place-items: center; padding: 12px; }
+.modal[hidden] { display: none; }
+.modal-card { width: min(1120px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.modal-head h2 { margin: 0; font-family: var(--font-display); font-size: 18px; }
+.modal-body { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; flex: 1; }
+.shot-opts { padding: 16px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; border-right: 1px solid var(--line); }
+.shot-opts fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.shot-opts legend { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 0; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt-chip { position: relative; }
+.opt-chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opt-chip span { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); font-size: 13.5px; }
+.opt-chip input:checked + span { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.opt-chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.25); }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.check-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+.shot-actions { display: flex; flex-direction: column; gap: 8px; }
+.shot-actions .btn-new { justify-content: center; height: 42px; }
+.shot-actions .btn-new:disabled { opacity: 0.5; cursor: wait; }
+.btn-ghost { height: 40px; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; font-weight: 500; }
+.btn-ghost[hidden] { display: none; }
+.hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.shot-preview { background: var(--sunk); overflow: auto; padding: 18px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.shot-preview img { display: block; max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25); }
+.shot-info { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.shot-wait { margin: auto; color: var(--muted); }
+.shot-stage { position: fixed; left: -20000px; top: 0; pointer-events: none; }
+
+.shot-canvas { box-sizing: border-box; padding: 40px; font-family: var(--font-body); background: var(--c-bg); }
+.shot-canvas.sm { padding: 22px; }
+.shot-canvas .paper { --ink: var(--p-ink); --muted: var(--p-muted); --line: var(--p-line); --accent: var(--p-accent); --mark: var(--p-mark); --code-bg: var(--p-code); --surface: var(--p-bg); --bg: var(--p-bg);
+  background-color: var(--p-bg); color: var(--p-ink); border-radius: 16px; padding: 38px 38px 24px; box-shadow: 0 14px 34px rgba(20, 30, 40, 0.22), 0 2px 6px rgba(20, 30, 40, 0.12); }
+.shot-canvas.sm .paper { padding: 26px 24px 18px; border-radius: 14px; }
+.t-white { --c-bg: #e4e9ee; --p-bg: #ffffff; --p-ink: #17202a; --p-muted: #66727f; --p-line: #e2e6ea; --p-accent: #0f766e; --p-mark: #fde68a; --p-code: #eef1f4; --p-card: #f5f7f9; }
+.t-warm { --c-bg: #e9dcc3; --p-bg: #fbf5e6; --p-ink: #2b241b; --p-muted: #7b6f5e; --p-line: #e6dac2; --p-accent: #a1482a; --p-mark: #f6d98a; --p-code: #f1e8d2; --p-card: #f5edd9; }
+.t-grid { --c-bg: #d9e4ec; --p-bg: #ffffff; --p-ink: #17202a; --p-muted: #5f6c79; --p-line: #dde5ec; --p-accent: #2457c5; --p-mark: #ffe08a; --p-code: #eaf0f6; --p-card: #f4f7fa; }
+.t-grid .paper { background-image: linear-gradient(#e3ebf2 1px, transparent 1px), linear-gradient(90deg, #e3ebf2 1px, transparent 1px); background-size: 24px 24px; }
+.t-dark { --c-bg: #080d12; --p-bg: #151e28; --p-ink: #e6edf3; --p-muted: #93a1b0; --p-line: #26333f; --p-accent: #4fd1c0; --p-mark: #6b5710; --p-code: #1f2b38; --p-card: #1b2733; }
+.p-title { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 10px; overflow-wrap: anywhere; }
+.shot-canvas.sm .p-title { font-size: 26px; }
+.p-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--p-line); font-family: var(--font-mono); font-size: 12.5px; color: var(--p-muted); }
+.p-tag { border: 1px solid var(--p-line); border-radius: 999px; padding: 1px 9px; color: var(--p-accent); }
+.rte.pbody { min-height: 0; max-width: none; font-size: 16px; line-height: 1.7; }
+.shot-canvas.sm .rte.pbody { font-size: 15px; }
+.rte.pbody ul.todo li.done::before { background-image: none; }
+.rte.pbody ul.todo li.done::after { content: "\2713"; position: absolute; left: 4px; top: 0.42em; width: 17px; line-height: 17px; text-align: center; font-size: 13px; font-weight: 700; color: var(--p-bg); text-decoration: none; }
+.p-att-h { margin: 22px 0 10px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--p-muted); font-weight: 600; }
+.p-att { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 10px; }
+.pa { border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; background: var(--p-card); min-width: 0; }
+.pa img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pa .ph { aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--p-muted); font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; }
+.pa .ph svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; }
+.pa .cap { padding: 6px 9px 7px; font-size: 12px; line-height: 1.3; }
+.pa .cap b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pa .cap i { font-style: normal; color: var(--p-muted); font-family: var(--font-mono); font-size: 11px; }
+.p-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--p-line); font-family: var(--font-mono); font-size: 11.5px; color: var(--p-muted); }
+@media (max-width: 820px) {
+  .modal { padding: 0; }
+  .modal-card { max-height: 100vh; max-height: 100dvh; height: 100%; border-radius: 0; border: 0; }
+  .modal-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow-y: auto; }
+  .shot-opts { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+  .shot-preview { overflow: visible; min-height: 320px; }
+}
 </style>
 </head>
 <body>
@@ -264,6 +330,9 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
       </button>
       <span class="save-state" id="saveState"></span>
       <span class="spacer"></span>
+      <button class="icon-btn" id="shotBtn" type="button" title="Simpan catatan sebagai gambar" aria-label="Simpan catatan sebagai gambar">
+        <svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
       <button class="icon-btn" id="fontBtn" type="button" title="Ganti jenis huruf" aria-label="Ganti jenis huruf"><span style="font-weight:600;font-size:14px">Aa</span></button>
       <button class="icon-btn" id="readBtn" type="button" aria-pressed="false" title="Mode baca: tautan bisa langsung diklik" aria-label="Mode baca">
         <svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -331,11 +400,56 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
     </div>
   </section>
 </main>
+<div class="modal" id="shotModal" role="dialog" aria-modal="true" aria-labelledby="shotTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="shotTitle">Simpan sebagai gambar</h2>
+      <button class="icon-btn" id="shotClose" type="button" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="shot-opts">
+        <fieldset>
+          <legend>Kertas</legend>
+          <div class="chips" id="paperChips">
+            <label class="opt-chip"><input type="radio" name="paper" value="white"><span><i class="dot" style="background:#ffffff"></i>Putih</span></label>
+            <label class="opt-chip"><input type="radio" name="paper" value="warm"><span><i class="dot" style="background:#fbf5e6"></i>Hangat</span></label>
+            <label class="opt-chip"><input type="radio" name="paper" value="grid"><span><i class="dot" style="background:#cfe0ee"></i>Kotak-kotak</span></label>
+            <label class="opt-chip"><input type="radio" name="paper" value="dark"><span><i class="dot" style="background:#151e28"></i>Gelap</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Lebar gambar</legend>
+          <div class="chips" id="widthChips">
+            <label class="opt-chip"><input type="radio" name="width" value="phone"><span>Ponsel</span></label>
+            <label class="opt-chip"><input type="radio" name="width" value="std"><span>Standar</span></label>
+            <label class="opt-chip"><input type="radio" name="width" value="wide"><span>Lebar</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Tampilkan</legend>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label class="check-row"><input type="checkbox" id="optMeta"> Tanggal dan tag</label>
+            <label class="check-row"><input type="checkbox" id="optAtt"> Lampiran</label>
+            <label class="check-row"><input type="checkbox" id="optFoot"> Baris bawah (jumlah kata)</label>
+          </div>
+        </fieldset>
+        <div class="shot-actions">
+          <button class="btn-new" id="shotSave" type="button" disabled>Simpan gambar</button>
+          <button class="btn-ghost" id="shotShare" type="button" hidden>Bagikan</button>
+        </div>
+        <p class="hint">Gambar dibuat di perangkat Anda dan disimpan ke perangkat Anda. Tidak ada yang diunggah ke Supabase.</p>
+      </div>
+      <div class="shot-preview" id="shotPreview"><div class="shot-wait">Membuat pratinjau…</div></div>
+    </div>
+  </div>
+</div>
+<div class="shot-stage" id="shotStage" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1165,6 +1279,143 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
   pane.addEventListener("drop", function (e) {
     if (!activeId || !hasFiles(e)) return;
     e.preventDefault(); dragDepth = 0; pane.classList.remove("drop"); addFiles(e.dataTransfer.files);
+  });
+
+  /* ---------- mode foto: catatan menjadi gambar kertas ---------- */
+  var shot = { token: 0, timer: null, blob: null, url: "", cache: new Map(), lastFocus: null, busy: false };
+  var shotPrefs = { paper: "white", width: "std", meta: true, att: true, foot: true };
+  try { var sp0 = JSON.parse(localStorage.getItem("catatan-foto") || "null"); if (sp0) Object.keys(shotPrefs).forEach(function (k) { if (k in sp0) shotPrefs[k] = sp0[k]; }); } catch (e) {}
+  var WIDTHS = { phone: 440, std: 680, wide: 960 }, COLS = { phone: 2, std: 3, wide: 4 };
+  var longFmt = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  var shotModal = $("shotModal"), shotStage = $("shotStage"), shotPrev = $("shotPreview");
+
+  async function fetchBlobUrl(path) {
+    if (shot.cache.has(path)) return shot.cache.get(path);
+    var u = urlOf(path); if (!u) return "";
+    try {
+      var r = await fetch(u); if (!r.ok) throw new Error("http");
+      var o = URL.createObjectURL(await r.blob()); shot.cache.set(path, o); return o;
+    } catch (e) { return ""; }
+  }
+  async function attImages(n) {
+    var out = new Map(), total = 0, list = (n.attachments || []).filter(function (a) { return a.thumb; }), paths = [];
+    list.forEach(function (a) { paths.push(a.path); paths.push(a.thumb); });
+    if (paths.length) await signUrls(paths);
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i], big = (a.size || 0) <= 1.5 * MB && total + (a.size || 0) <= 10 * MB;
+      var u = big ? await fetchBlobUrl(a.path) : "";
+      if (u) total += a.size || 0; else u = await fetchBlobUrl(a.thumb);
+      if (u) out.set(a.id, u);
+    }
+    return out;
+  }
+  function buildPaper(n, imgs) {
+    var o = shotPrefs, cv = document.createElement("div");
+    cv.className = "shot-canvas t-" + o.paper + (o.width === "phone" ? " sm" : "");
+    cv.style.width = WIDTHS[o.width] + "px";
+    var p = document.createElement("div"); p.className = "paper"; cv.appendChild(p);
+    var h = document.createElement("h1"); h.className = "p-title"; h.textContent = (n.title || "").trim() || "Tanpa judul"; p.appendChild(h);
+    if (o.meta) {
+      var m = document.createElement("div"); m.className = "p-meta";
+      var d = document.createElement("span"); d.textContent = longFmt.format(n.updatedAt || Date.now()); m.appendChild(d);
+      (n.tags || []).forEach(function (t) { var c = document.createElement("span"); c.className = "p-tag"; c.textContent = "#" + t; m.appendChild(c); });
+      p.appendChild(m);
+    }
+    var body = document.createElement("div"); body.className = "rte pbody" + (fonts[fontIdx] ? " " + fonts[fontIdx] : "");
+    body.innerHTML = clean(toHtml(n.body)); if (plain(n) || body.querySelector("hr,ul,ol")) p.appendChild(body);
+    var atts = (n.attachments || []);
+    if (o.att && atts.length) {
+      var hh = document.createElement("div"); hh.className = "p-att-h"; hh.textContent = "Lampiran"; p.appendChild(hh);
+      var g = document.createElement("div"); g.className = "p-att"; g.style.setProperty("--cols", COLS[o.width]);
+      atts.forEach(function (a) {
+        var c = document.createElement("div"); c.className = "pa";
+        var src = imgs.get(a.id);
+        if (src) { var im = document.createElement("img"); im.alt = ""; im.src = src; c.appendChild(im); }
+        else { var ph = document.createElement("div"); ph.className = "ph"; ph.innerHTML = fileIcon.replace('class="i"', ""); var ex = document.createElement("span"); ex.textContent = ext(a.name); ph.appendChild(ex); c.appendChild(ph); }
+        var cap = document.createElement("div"); cap.className = "cap";
+        var b = document.createElement("b"); b.textContent = a.name; var sz = document.createElement("i"); sz.textContent = fmtSize(a.size || 0);
+        cap.appendChild(b); cap.appendChild(sz); c.appendChild(cap); g.appendChild(c);
+      });
+      p.appendChild(g);
+    }
+    if (o.foot) {
+      var f = document.createElement("div"); f.className = "p-foot";
+      var l = document.createElement("span"); l.textContent = "Catatan Pribadi";
+      var r = document.createElement("span"); r.textContent = plain(n).split(/\s+/).filter(Boolean).length + " kata";
+      f.appendChild(l); f.appendChild(r); p.appendChild(f);
+    }
+    return cv;
+  }
+  function shotName() {
+    var n = notes.get(activeId), t = safeName(((n && n.title) || "catatan").toLowerCase()).replace(/\.+/g, "-").slice(0, 40) || "catatan";
+    return "catatan-" + t + "-" + new Date().toISOString().slice(0, 10) + ".png";
+  }
+  async function renderShot() {
+    var n = notes.get(activeId); if (!n) return;
+    var token = ++shot.token; shot.blob = null; $("shotSave").disabled = true; $("shotShare").disabled = true;
+    shotPrev.textContent = ""; var wait = document.createElement("div"); wait.className = "shot-wait"; wait.textContent = "Membuat pratinjau…"; shotPrev.appendChild(wait);
+    if (!window.html2canvas) { wait.textContent = "Pustaka gambar gagal dimuat. Periksa koneksi lalu muat ulang halaman."; return; }
+    try {
+      var imgs = (shotPrefs.att && (n.attachments || []).length) ? await attImages(n) : new Map();
+      if (token !== shot.token) return;
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+      var node = buildPaper(n, imgs); shotStage.textContent = ""; shotStage.appendChild(node);
+      await Promise.all(Array.prototype.map.call(node.querySelectorAll("img"), function (im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); }));
+      var w = node.offsetWidth, h = node.offsetHeight;
+      var scale = Math.max(0.5, Math.min(2, 12000 / h, Math.sqrt(16000000 / (w * h))));
+      var canvas = await html2canvas(node, { scale: scale, backgroundColor: null, useCORS: true, logging: false });
+      if (token !== shot.token) return;
+      var blob = await new Promise(function (res) { canvas.toBlob(res, "image/png"); });
+      if (!blob) throw new Error("kosong");
+      if (token !== shot.token) return;
+      shot.blob = blob; if (shot.url) URL.revokeObjectURL(shot.url); shot.url = URL.createObjectURL(blob);
+      shotPrev.textContent = "";
+      var im = document.createElement("img"); im.alt = "Pratinjau gambar catatan"; im.src = shot.url; shotPrev.appendChild(im);
+      var info = document.createElement("div"); info.className = "shot-info"; info.textContent = canvas.width + " × " + canvas.height + " px · " + fmtSize(blob.size); shotPrev.appendChild(info);
+      $("shotSave").disabled = false; $("shotShare").disabled = false;
+      var missing = (n.attachments || []).filter(function (a) { return a.thumb && !imgs.has(a.id); }).length;
+      if (shotPrefs.att && missing) toast(missing + " gambar lampiran tidak bisa dimuat dan diganti ikon.");
+    } catch (e) {
+      if (token === shot.token) { shotPrev.textContent = ""; var er = document.createElement("div"); er.className = "shot-wait"; er.textContent = "Gagal membuat gambar. Coba lagi atau ganti pilihan di kiri."; shotPrev.appendChild(er); }
+    } finally { if (token === shot.token) shotStage.textContent = ""; }
+  }
+  function scheduleShot() { clearTimeout(shot.timer); shot.timer = setTimeout(renderShot, 200); }
+  function syncShotInputs() {
+    document.querySelectorAll('input[name="paper"]').forEach(function (r) { r.checked = r.value === shotPrefs.paper; });
+    document.querySelectorAll('input[name="width"]').forEach(function (r) { r.checked = r.value === shotPrefs.width; });
+    $("optMeta").checked = shotPrefs.meta; $("optAtt").checked = shotPrefs.att; $("optFoot").checked = shotPrefs.foot;
+    $("optAtt").parentNode.style.display = (notes.get(activeId) && (notes.get(activeId).attachments || []).length) ? "" : "none";
+  }
+  function savePrefs() { try { localStorage.setItem("catatan-foto", JSON.stringify(shotPrefs)); } catch (e) {} }
+  document.querySelectorAll('input[name="paper"]').forEach(function (r) { r.addEventListener("change", function () { shotPrefs.paper = r.value; savePrefs(); scheduleShot(); }); });
+  document.querySelectorAll('input[name="width"]').forEach(function (r) { r.addEventListener("change", function () { shotPrefs.width = r.value; savePrefs(); scheduleShot(); }); });
+  [["optMeta", "meta"], ["optAtt", "att"], ["optFoot", "foot"]].forEach(function (p) { $(p[0]).addEventListener("change", function () { shotPrefs[p[1]] = $(p[0]).checked; savePrefs(); scheduleShot(); }); });
+  function openShot() {
+    if (!activeId) return;
+    shot.lastFocus = document.activeElement; syncShotInputs();
+    shotModal.hidden = false; document.body.style.overflow = "hidden"; $("shotClose").focus(); renderShot();
+  }
+  function closeShot() {
+    shot.token++; clearTimeout(shot.timer); shotModal.hidden = true; document.body.style.overflow = "";
+    shot.cache.forEach(function (u) { URL.revokeObjectURL(u); }); shot.cache.clear();
+    if (shot.url) { URL.revokeObjectURL(shot.url); shot.url = ""; } shot.blob = null; shotStage.textContent = ""; shotPrev.textContent = "";
+    if (shot.lastFocus && shot.lastFocus.focus) shot.lastFocus.focus();
+  }
+  $("shotBtn").addEventListener("click", openShot);
+  $("shotClose").addEventListener("click", closeShot);
+  shotModal.addEventListener("mousedown", function (e) { if (e.target === shotModal) closeShot(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !shotModal.hidden) closeShot(); });
+  $("shotSave").addEventListener("click", function () {
+    if (!shot.blob) return;
+    var a = document.createElement("a"); a.href = URL.createObjectURL(shot.blob); a.download = shotName();
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+    toast("Gambar disimpan ke perangkat Anda (biasanya folder Unduhan). Tidak diunggah ke Supabase.");
+  });
+  try { if (navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })) $("shotShare").hidden = false; } catch (e) {}
+  $("shotShare").addEventListener("click", async function () {
+    if (!shot.blob) return;
+    try { await navigator.share({ files: [new File([shot.blob], shotName(), { type: "image/png" })], title: "Catatan" }); }
+    catch (e) { if (e && e.name !== "AbortError") toast("Tidak bisa membuka menu bagikan. Pakai Simpan gambar."); }
   });
 
   /* ---------- cadangan ---------- */
